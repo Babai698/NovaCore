@@ -21,7 +21,7 @@ jobs:
           java-version: '25'
 
       - name: Extract source
-        run: unzip -o NovaCore-1.3.0-Java25-Source.zip
+        run: unzip -o "NovaCore-1.3.0-Java25-Source(1).zip"
 
       - name: Build plugin
         run: mvn -B -f NovaCore-1.3.0/pom.xml clean package
