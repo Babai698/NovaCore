@@ -1,0 +1,39 @@
+name: Build NovaCore
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'NovaCore-2.0-NovaFantasySpawn-Source.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Extract source
+        run: |
+          unzip -q NovaCore-2.0-NovaFantasySpawn-Source.zip -d source
+          POM="$(find source -name pom.xml -print -quit)"
+          test -n "$POM"
+          echo "PROJECT_DIR=$(dirname "$POM")" >> "$GITHUB_ENV"
+
+      - name: Build plugin
+        run: mvn -B -f "$PROJECT_DIR/pom.xml" clean package
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: NovaCore-2.0-JAR
+          path: ${{ env.PROJECT_DIR }}/target/*.jar
+          if-no-files-found: error
